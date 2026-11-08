@@ -118,7 +118,7 @@ test('updates the same progress bar on submission, resubmission, removal and cal
   assert.equal(bar.attributes['aria-valuenow'], '0');
   assert.equal(fill.style.transform, 'scaleX(0)');
   assert.equal(app.progress('2026-09-28T12:00:00').workoutDays, 0);
-  app.run(`workouts['2026-10-5'] = [{ muscle: 'Back', name: 'Lat Pulldown', weight: '20', unit: 'kg' }]; renderCalendar();`);
+  app.run(`workouts['2026-10-5'] = [{ muscle: 'Back', name: 'Lat Pulldown', weight: '20', unit: 'kg' }]; displayedMonth = new Date(2026, 9, 1); renderCalendar();`);
   assert.equal(bar.attributes['aria-valuenow'], '0');
   const day = app.element('calendar-days').children.find(cell => cell.attributes['aria-label'].startsWith('Monday, October 5, 2026'));
   day.listeners.click();

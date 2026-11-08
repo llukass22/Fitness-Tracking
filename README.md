@@ -49,16 +49,18 @@ To use a local or development MariaDB/MySQL database instead, copy `.env.example
 node --env-file=.env server.cjs
 ```
 
-Open `http://localhost:5173`. `npm start` reads environment variables supplied by the shell or hosting platform; it does not automatically load `.env`. If any database credential is set, all four required credentials must be set or startup fails. In production, MySQL/MariaDB is always required; local file storage cannot be selected. For phone testing on your LAN, use MySQL/MariaDB and set `APP_ORIGIN` to the exact LAN URL you will visit. Local HTTP cookies are allowed outside production.
+Open `http://localhost:5173`. `npm start` reads environment variables supplied by the shell or hosting platform; it does not automatically load `.env`. If any database credential is set, all four required credentials must be set or startup fails. In production, MySQL/MariaDB is always required; local file storage cannot be selected. For phone testing on your LAN with local storage, set `HOST` to this computer's LAN IP and `APP_ORIGIN` to the matching URL (for example, PowerShell: `$env:HOST='192.168.1.152'; $env:APP_ORIGIN='http://192.168.1.152:5173'; npm start`). Use that URL on both devices; local data remains on this computer. Local HTTP cookies are allowed outside production.
 
 ## Data and accounts
 
 - `users` stores normalized email addresses and salted scrypt password hashes.
-- `sessions` stores hashes of random session tokens and 30-day expiration dates. Cookies are HttpOnly and SameSite=Lax; sign-out revokes the current session.
+- `sessions` stores hashes of random session tokens without an automatic expiration. Cookies are HttpOnly and SameSite=Lax, last up to 400 days, and are renewed on every authenticated request. You stay signed in during continued use until signing out, clearing cookies, or revoking the session (including a local password reset). Browsers may remove cookies independently, so permanent sign-in cannot be guaranteed after extended absence or browser data removal. Existing valid 30-day sessions are upgraded automatically on server startup; expired sessions are not restored. MySQL startup migrates the existing `sessions.expires_at` column to allow NULL. Deploy the updated backend and reload the app on each device to renew existing browser cookies.
 - `workouts` stores one row per account/calendar date with a JSON array of exercise entries. This matches whole-day replacement behavior; versions prevent stale device writes. Empty rows retain versions after the last exercise is removed.
 - Every workout query is scoped to the authenticated user. Writes require the configured origin, JSON bodies, and bounded validated input. Queries use parameters. Authentication requests have an in-memory attempt limit.
 
-Account creation does not verify email ownership. Password reset, email delivery, and account deletion screens are not implemented. Keep registration disabled for private use after creating your account. Configure database backups in Hostinger independently of application deployment.
+Account creation does not verify email ownership. Hosted password reset, email delivery, and account deletion screens are not implemented. Keep registration disabled for private use after creating your account. Configure database backups in Hostinger independently of application deployment.
+
+For a forgotten **local file-storage account** password, run `node local-recovery.cjs your@email.com http://localhost:5173` on this computer while the local server is running. Use the server's configured origin instead of localhost when testing on your LAN. Open the printed private link and enter a new password yourself. The link expires after 20 minutes and is consumed after one successful reset; generating another replaces it. This preserves workouts, revokes that account's local sessions, and does not affect hosted accounts. Recovery is unavailable in MySQL/production mode. The link grants password-reset access: keep it private. No password is printed or passed as a command argument.
 
 ## Verification
 

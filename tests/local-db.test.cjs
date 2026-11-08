@@ -14,11 +14,11 @@ test('local database persists accounts and workouts across restarts and keeps ac
     const [other] = await db.execute('INSERT INTO users (email, password_hash) VALUES (?, ?)', ['two@example.com', 'hash']);
     assert.equal(created.insertId, 1);
     assert.equal(other.insertId, 2);
-    await db.execute('INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, DATE_ADD(UTC_TIMESTAMP(), INTERVAL 30 DAY))', ['token', 1]);
+    await db.execute('INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, NULL)', ['token', 1]);
     await db.execute('INSERT INTO workouts (user_id, workout_date, entries_json) VALUES (?, ?, ?)', [1, '2026-10-04', '[{"name":"Squat"}]']);
     db = createLocalDatabase(file);
     assert.equal((await db.execute('SELECT id, email, password_hash FROM users WHERE email = ?', ['one@example.com']))[0][0].id, 1);
-    assert.equal((await db.execute('SELECT u.id, u.email FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ? AND s.expires_at > UTC_TIMESTAMP()', ['token']))[0][0].email, 'one@example.com');
+    assert.equal((await db.execute('SELECT u.id, u.email FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ? AND (s.expires_at IS NULL OR s.expires_at > UTC_TIMESTAMP())', ['token']))[0][0].email, 'one@example.com');
     assert.equal((await db.execute("SELECT DATE_FORMAT(workout_date, '%Y-%c-%e') AS date_key, entries_json, version FROM workouts WHERE user_id = ?", [1]))[0][0].date_key, '2026-10-4');
     assert.equal((await db.execute("SELECT DATE_FORMAT(workout_date, '%Y-%c-%e') AS date_key, entries_json, version FROM workouts WHERE user_id = ?", [2]))[0].length, 0);
     assert.deepEqual(await db.execute('UPDATE workouts SET entries_json = ?, version = version + 1 WHERE user_id = ? AND workout_date = ? AND version = ?', ['[]', 1, '2026-10-04', 0]), [{ affectedRows: 0 }]);

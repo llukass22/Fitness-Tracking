@@ -49,12 +49,6 @@
       </section>
       <div class="dashboard">
         <section class="calendar-section" aria-label="Calendar">
-          <div class="calendar-card">
-            <div class="calendar-top"><div><h3 id="month-title"></h3></div><div class="month-controls"><button id="previous-month" aria-label="Previous month"><svg><use href="#chevron"/></svg></button><button id="next-month" aria-label="Next month"><svg><use href="#chevron"/></svg></button></div></div>
-            <div class="weekdays" aria-hidden="true"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
-            <div id="calendar-days" class="calendar-days" aria-labelledby="month-title"></div>
-
-          </div>
           <section class="weekly-workout-card" aria-labelledby="weekly-workout-title">
             <div class="weekly-workout-heading">
               <h2 id="weekly-workout-title">Weekly workout progress</h2>
@@ -69,7 +63,12 @@
               <span>Goal: 3 days per week</span>
             </div>
           </section>
-          <div class="small-note"><span>↳</span> Consistency starts with showing up.</div>
+          <div class="calendar-card">
+            <div class="calendar-top"><div><h3 id="month-title"></h3></div><div class="month-controls"><button id="previous-month" aria-label="Previous month"><svg><use href="#chevron"/></svg></button><button id="next-month" aria-label="Next month"><svg><use href="#chevron"/></svg></button></div></div>
+            <div class="weekdays" aria-hidden="true"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
+            <div id="calendar-days" class="calendar-days" aria-labelledby="month-title"></div>
+
+          </div>
           <section class="workout-details" aria-labelledby="workout-date">
             <h3 id="workout-date"></h3>
             <p id="workout-summary" tabindex="-1"></p>

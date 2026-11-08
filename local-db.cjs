@@ -27,7 +27,26 @@ function createLocalDatabase(file = path.join(__dirname, '.local-data', 'db.json
     return [result];
   };
 
+  // Upgrade still-valid legacy sessions; expired tokens stay expired.
+  if (state.sessions.some(session => session.expires_at > Date.now())) {
+    update(next => {
+      for (const session of next.sessions) {
+        if (session.expires_at > Date.now()) session.expires_at = null;
+      }
+      return {};
+    });
+  }
+
   return {
+    resetPassword(email, passwordHash) {
+      if (!state.users.some(user => user.email === email)) throw new Error('Local account not found.');
+      return update(next => {
+        const user = next.users.find(item => item.email === email);
+        user.password_hash = passwordHash;
+        next.sessions = next.sessions.filter(session => session.user_id !== user.id);
+        return {};
+      });
+    },
     async execute(sql, args = []) {
       if (sql.startsWith('INSERT INTO users')) return update(next => {
         if (next.users.some(user => user.email === args[0])) duplicate();
@@ -37,11 +56,11 @@ function createLocalDatabase(file = path.join(__dirname, '.local-data', 'db.json
       });
       if (sql.startsWith('SELECT id, email')) return [state.users.filter(user => user.email === args[0])];
       if (sql.startsWith('INSERT INTO sessions')) return update(next => {
-        next.sessions.push({ token_hash: args[0], user_id: args[1], expires_at: Date.now() + 30 * 86400000 });
+        next.sessions.push({ token_hash: args[0], user_id: args[1], expires_at: null });
         return {};
       });
       if (sql.startsWith('SELECT u.id')) {
-        const session = state.sessions.find(item => item.token_hash === args[0] && item.expires_at > Date.now());
+        const session = state.sessions.find(item => item.token_hash === args[0] && (item.expires_at === null || item.expires_at > Date.now()));
         const user = session && state.users.find(item => item.id === session.user_id);
         return [user ? [{ id: user.id, email: user.email }] : []];
       }

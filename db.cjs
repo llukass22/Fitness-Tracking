@@ -13,7 +13,12 @@ async function connectDatabase() {
   const schema = fs.readFileSync(path.join(__dirname, 'schema.sql'), 'utf8');
   try {
     for (const sql of schema.split(';').filter(sql => sql.trim())) await pool.query(sql);
+    // CREATE TABLE IF NOT EXISTS does not migrate existing installations.
+    const [columns] = await pool.query("SHOW COLUMNS FROM sessions LIKE 'expires_at'");
+    if (columns[0].Null === 'NO') await pool.query('ALTER TABLE sessions MODIFY COLUMN expires_at DATETIME NULL DEFAULT NULL');
     await pool.execute('DELETE FROM sessions WHERE expires_at <= UTC_TIMESTAMP()');
+    // Preserve current sign-ins without reviving already-expired sessions.
+    await pool.execute('UPDATE sessions SET expires_at = NULL WHERE expires_at IS NOT NULL');
     return pool;
   } catch (error) {
     await pool.end();

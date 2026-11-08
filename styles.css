@@ -1,6 +1,6 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
 
-.weekly-workout-card{margin-top:18px;padding:22px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.weekly-workout-card{margin-bottom:18px;padding:22px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
 .weekly-workout-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .weekly-workout-heading h2{font-size:18px;line-height:1.4}
 .weekly-workout-percent{color:var(--orange);font-size:20px;font-weight:700}
@@ -105,6 +105,7 @@ body.modal-open{overflow:hidden}.exercise-modal[hidden]{display:none}.exercise-m
 .account-controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:13px}.account-controls span{max-width:180px;overflow:hidden;text-overflow:ellipsis}
 .account-controls button,.account-card button{padding:10px 14px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--text);font:inherit;cursor:pointer}
 .account-card{max-width:440px;margin:60px auto;padding:28px;border:1px solid var(--line);border-radius:16px;background:var(--card)}.account-card h1{font-size:28px}.account-card p{color:var(--muted);margin:16px 0;line-height:1.5}.account-card form,.account-card label{display:grid;gap:12px}.account-card label{margin-bottom:8px}.account-card input{min-width:0;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font:inherit}.account-card #account-submit{background:var(--orange);color:#fff}.sync-status{margin:14px 0;color:var(--muted);line-height:1.5}button:disabled{opacity:.5;cursor:wait}
+.sync-status:empty{display:none}
 @media(max-width:650px){
   .site-header{height:auto;min-height:82px;flex-direction:column;align-items:stretch;gap:16px;padding:20px 0}
   .brand{align-self:flex-start}
@@ -116,4 +117,6 @@ body.modal-open{overflow:hidden}.exercise-modal[hidden]{display:none}.exercise-m
   .weekly-workout-heading h2{font-size:20px}
   .weekly-workout-range{font-size:16px}
   .workout-details #workout-entries{font-size:20px}
+  .page-footer{flex-wrap:wrap;gap:12px}
+  .page-footer>span:first-child{font-size:14px;letter-spacing:.8px;line-height:1.4}
 }

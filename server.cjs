@@ -5,7 +5,9 @@ const path = require('node:path');
 const { connectDatabase } = require('./db.cjs');
 const { createLocalDatabase } = require('./local-db.cjs');
 const { createApi } = require('./api.cjs');
+const { createLocalRecovery } = require('./local-recovery.cjs');
 let api;
+let localRecovery;
 const port = Number(process.env.PORT || 5173);
 const files = {
   '/': ['index.html', 'text/html; charset=utf-8'],
@@ -26,6 +28,7 @@ const server = http.createServer((request, response) => {
   response.setHeader('X-Content-Type-Options', 'nosniff');
   response.setHeader('Referrer-Policy', 'same-origin');
   response.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'");
+  if (localRecovery && (request.url || '').startsWith('/local-password-reset/')) return localRecovery(request, response);
   if ((request.url || '').startsWith('/api/')) return api(request, response);
   const file = files[(request.url || '/').split('?')[0]];
   if (!file || !['GET', 'HEAD'].includes(request.method)) {
@@ -55,11 +58,16 @@ async function start() {
   const configuredKeys = databaseKeys.filter(key => process.env[key]);
   const localStorage = !production && configuredKeys.length === 0;
   const origin = process.env.APP_ORIGIN || `http://localhost:${port}`;
+  const host = process.env.HOST || (localStorage ? '127.0.0.1' : '0.0.0.0');
   if (production && (!process.env.APP_ORIGIN || !origin.startsWith('https://'))) throw new Error('Set APP_ORIGIN to your HTTPS domain in production.');
   if (new URL(origin).origin !== origin) throw new Error('APP_ORIGIN must be an origin without a trailing slash or path.');
+  if (localStorage && host !== '127.0.0.1' && (!process.env.APP_ORIGIN || new URL(origin).hostname !== host)) {
+    throw new Error('For LAN access with local storage, set HOST and APP_ORIGIN to the same local IP address.');
+  }
   const db = localStorage ? createLocalDatabase() : await connectDatabase();
+  if (localStorage) localRecovery = createLocalRecovery(db, origin);
   api = createApi(db, { origin, secure: production, registration: process.env.ALLOW_REGISTRATION !== 'false' });
-  server.listen(port, localStorage ? '127.0.0.1' : '0.0.0.0', () => {
+  server.listen(port, host, () => {
     console.log(`Training journal listening at ${origin} (${localStorage ? 'local file storage' : 'MySQL/MariaDB'})`);
   });
 }

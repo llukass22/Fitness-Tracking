@@ -66,7 +66,7 @@ async function refreshWorkouts() {
     loadDraft(selectedDate);
     renderCalendar();
     renderExercises();
-    document.getElementById('sync-status').textContent = 'Workouts synced. Drafts stay on this device.';
+    document.getElementById('sync-status').textContent = '';
   } finally {
     refreshingWorkouts = false;
     document.getElementById('tracker').inert = false;

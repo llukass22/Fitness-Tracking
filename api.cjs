@@ -67,6 +67,9 @@ function createApi(db, { origin, secure = false, registration = true } = {}) {
     for (const [key, value] of attempts) if (value.until < Date.now()) attempts.delete(key);
   }, 60000);
   cleanup.unref();
+  // Browsers cap persistent cookie lifetimes. Renew on each authenticated request;
+  // the server-side session itself has no automatic expiry.
+  const sessionCookieAge = 400 * 24 * 60 * 60;
   const cookie = (token, age) => `tracked_session=${token}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${age}${secure ? '; Secure' : ''}`;
   return async (request, response) => {
     const send = (status, body) => {
@@ -104,13 +107,14 @@ function createApi(db, { origin, secure = false, registration = true } = {}) {
           user = rows[0];
         }
         const token = randomBytes(32).toString('hex');
-        await db.execute('INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, DATE_ADD(UTC_TIMESTAMP(), INTERVAL 30 DAY))', [digest(token), user.id]);
-        response.setHeader('Set-Cookie', cookie(token, 2592000));
+        await db.execute('INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, NULL)', [digest(token), user.id]);
+        response.setHeader('Set-Cookie', cookie(token, sessionCookieAge));
         return send(200, { user: { id: user.id, email: user.email } });
       }
       const token = /(?:^|;\s*)tracked_session=([a-f0-9]{64})(?:;|$)/.exec(request.headers.cookie || '')?.[1];
-      const [users] = token ? await db.execute('SELECT u.id, u.email FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ? AND s.expires_at > UTC_TIMESTAMP()', [digest(token)]) : [[]];
+      const [users] = token ? await db.execute('SELECT u.id, u.email FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ? AND (s.expires_at IS NULL OR s.expires_at > UTC_TIMESTAMP())', [digest(token)]) : [[]];
       const user = users[0];
+      if (user) response.setHeader('Set-Cookie', cookie(token, sessionCookieAge));
       if (pathname === '/api/session' && request.method === 'GET') return send(200, { user: user || null, registration });
       if (!user) throw fail(401, 'Please sign in again.');
       if (pathname === '/api/logout' && request.method === 'POST') {
