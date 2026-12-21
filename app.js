@@ -496,6 +496,14 @@ weightUnit.addEventListener('change', () => {
   renderExercises();
 });
 
+const muscleToggle = document.getElementById('muscle-toggle');
+const muscleGrid = document.getElementById('muscle-grid');
+muscleToggle.addEventListener('click', () => {
+  const expanded = muscleGrid.inert;
+  muscleToggle.setAttribute('aria-expanded', String(expanded));
+  muscleGrid.inert = !expanded;
+});
+
 document.querySelectorAll('.muscle-card').forEach(card => {
   card.addEventListener('click', () => {
     selectedMuscle = card.dataset.muscle;

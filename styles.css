@@ -85,9 +85,17 @@ body.modal-open{overflow:hidden}.exercise-modal[hidden]{display:none}.exercise-m
 .workout-details li{padding:14px 0}
 .workout-details .remove-entry{min-height:44px;padding:9px 12px;font-size:14px}
 
-.muscles-section #muscles-title{font-size:26px;line-height:1.25}
+.muscles-section #muscles-title{font-size:26px;line-height:1.25;width:100%}
 .muscles-section .section-heading{margin-bottom:10px}
-.muscles-section #training-date{font-size:17px;line-height:1.4;margin:0 0 22px}
+.muscle-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:44px;padding:0;border:0;background:transparent;color:inherit;font:inherit;letter-spacing:inherit;text-align:left;cursor:pointer}
+.muscle-toggle:hover{color:var(--orange)}
+.muscle-toggle svg{width:24px;height:24px;flex-shrink:0;color:var(--orange);transition:transform .36s cubic-bezier(.22,1,.36,1)}
+.muscle-toggle[aria-expanded="true"] svg{transform:rotate(90deg)}
+.muscles-section #training-date{font-size:17px;line-height:1.4;margin:0 0 15px}
+.muscle-grid-panel{display:grid;grid-template-rows:1fr;opacity:1;visibility:visible;margin-inline:-7px;transition:grid-template-rows .36s cubic-bezier(.22,1,.36,1),opacity .28s ease,visibility 0s}
+.muscle-grid-panel[inert]{grid-template-rows:0fr;opacity:0;visibility:hidden;transition-delay:0s,0s,.36s}
+.muscle-grid-clip{min-height:0;min-width:0;overflow:hidden}
+.muscle-grid-clip .muscle-grid{padding:7px}
 
 .calendar-days .day{font-size:18px;min-height:46px}
 .calendar-days .day span{background:transparent;color:inherit;box-shadow:none;outline:none}
