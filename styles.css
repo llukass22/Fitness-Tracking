@@ -114,6 +114,10 @@ body.modal-open{overflow:hidden}.exercise-modal[hidden]{display:none}.exercise-m
 .account-controls button,.account-card button{padding:10px 14px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--text);font:inherit;cursor:pointer}
 .account-card{max-width:440px;margin:60px auto;padding:28px;border:1px solid var(--line);border-radius:16px;background:var(--card)}.account-card h1{font-size:28px}.account-card p{color:var(--muted);margin:16px 0;line-height:1.5}.account-card form,.account-card label{display:grid;gap:12px}.account-card label{margin-bottom:8px}.account-card input{min-width:0;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font:inherit}.account-card #account-submit{background:var(--orange);color:#fff}.sync-status{margin:14px 0;color:var(--muted);line-height:1.5}button:disabled{opacity:.5;cursor:wait}
 .sync-status:empty{display:none}
+.testing-account{margin-top:24px;padding-top:20px;border-top:1px solid var(--line);font-size:14px}
+.account-card .testing-account p{margin:0 0 12px}.testing-account strong{color:var(--text);font-weight:600}
+.testing-account dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;margin:0;line-height:1.5}
+.testing-account dt{color:var(--muted)}.testing-account dd{margin:0;min-width:0;overflow-wrap:anywhere}.testing-account code{color:var(--text);font-size:inherit}
 @media(max-width:650px){
   .site-header{height:auto;min-height:82px;flex-direction:column;align-items:stretch;gap:16px;padding:20px 0}
   .brand{align-self:flex-start}
